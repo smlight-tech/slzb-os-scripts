@@ -28,14 +28,39 @@ After executing `ZB.suspend(chip_id, true)`, the following events will **not** b
 - `ZB.on_connect`
 - `ZB.on_disconnect`
 
+## A Radio That Is Switched Off
+
+> Since v3.5.0.dev1
+
+On multi-radio models whose radios have separate reset lines (SLZB-MR2U to MR5U, SLZB-MRW10U, an SLZB-MR1U from hardware revision 172 on, and the Ultima), radio 1 or 2 can be switched off with the **Radio enabled** switch on its page in the web UI. The change takes effect after the device restarts. A radio that is switched off is held in reset: it sends nothing, and it has no Zigbee socket.
+
+For such a radio:
+
+- `ZB.reboot()`, `ZB.flashMode()`, `ZB.routerPairMode()`, `ZB.writeBytes()` and `ZB.writeString()` raise a `value_error` with the message `Selected radio module is switched off!`. A script cannot take the radio out of reset.
+- `ZB.readBytes()`, `ZB.readByte()`, `ZB.readString()` and `ZB.available()` work but never return data: the radio sends nothing.
+- `ZB.getZbClients()` returns `0`, and `ZB.on_pkt`, `ZB.on_connect` and `ZB.on_disconnect` are not generated for it.
+- `ZB.chipModel()`, `ZB.isEFR()`, `ZB.isCC()`, `ZB.isZW()`, `ZB.getFirmwareRev()` and `ZB.getFirmwareType()` answer as usual: they report what SLZB-OS recorded for the radio.
+
+Catch the error when a script may run on a device with a radio switched off:
+
+```berry
+import ZB
+
+try
+  ZB.reboot(2)
+except 'value_error' as e, m
+  SLZB.log("Radio 2 was not restarted: " .. m)
+end
+```
+
 ## API Reference
 
 | Function | Description |
 |----------|-------------|
-| `ZB.reboot(chip_id:int) -> nil` | Reboot the Zigbee chip immediately.<br>`chip_id` - the number of the radio module for which this command will be executed. MR series coordinators have 2 radio modules and Ultima can have 3 if the Zwave addon is installed |
-| `ZB.flashMode(chip_id:int) -> nil` | Put Zigbee chip into firmware mode. Restart the chip or send the bootloader command to return to normal mode.<br>`chip_id` - radio module number. |
-| `ZB.routerPairMode(chip_id:int) -> nil` | Start network search for pairing (when chip is flashed as a router). |
-| `ZB.writeBytes(chip_id:int, data:bytes) -> int` | Send bytes directly to the Zigbee chip. Returns: `int` (bytes sent). |
+| `ZB.reboot(chip_id:int) -> nil` | Reboot the Zigbee chip immediately.<br>`chip_id` - the number of the radio module for which this command will be executed. MR series coordinators have 2 radio modules and Ultima can have 3 if the Zwave addon is installed<br>Raises an error for a radio that is switched off (since v3.5.0.dev1). |
+| `ZB.flashMode(chip_id:int) -> nil` | Put Zigbee chip into firmware mode. Restart the chip or send the bootloader command to return to normal mode.<br>`chip_id` - radio module number.<br>Raises an error for a radio that is switched off (since v3.5.0.dev1). |
+| `ZB.routerPairMode(chip_id:int) -> nil` | Start network search for pairing (when chip is flashed as a router). Raises an error for a radio that is switched off (since v3.5.0.dev1). |
+| `ZB.writeBytes(chip_id:int, data:bytes) -> int` | Send bytes directly to the Zigbee chip. Returns: `int` (bytes sent). Raises an error for a radio that is switched off (since v3.5.0.dev1). |
 | `ZB.readBytes(chip_id:int, max_len:int?) -> bytes` | Read the bytes received from the Zigbee chip, at most `max_len` (all available by default); never waits, returns an empty `bytes()` when nothing arrived. **Requires `ZB.suspend(true)` first!** |
 | `ZB.available(chip_id:int) -> int` | Number of bytes available for reading from the Zigbee chip. |
 | `ZB.getZbClients(chip_id:int) -> int` | Number of clients connected to the Zigbee socket. |
@@ -84,7 +109,7 @@ Low-level control of the UART between the ESP32 and the radio module, together w
 | `tx` | int | ESP32 GPIO of the UART TX pin |
 | `rts` | int | GPIO of the RTS pin |
 | `cts` | int | GPIO of the CTS pin |
-| `rst` | int | GPIO of the radio reset pin, driven high (radio running) by `_initUart()` |
+| `rst` | int | GPIO of the radio reset pin, driven high (radio running) by `_initUart()`; driven low for a radio that is switched off |
 | `flsh` | int | GPIO of the radio bootloader pin, driven high (normal boot) by `_initUart()` |
 | `zbCip` | int | Chip type used by SLZB-OS for this radio (affects `chipModel()`, `isEFR()`, the bootloader sequence) — change only for a DIY / custom radio |
 
@@ -96,6 +121,7 @@ Notes:
 - The radio firmware defines its own baud rate — `baud` must match it, `_initUart()` does not reconfigure the radio.
 - Keys in `options` are read from firmware v3.4.2 on (the older `initUart()` ignored them and always restarted with the current parameters).
 - To use "hwFlow" the radio module firmware must support hardware flow control, and the coordinator must be of the U series.
+- For a radio that is switched off (see "A Radio That Is Switched Off"), `_initUart()` keeps the reset pin low and starts the UART without hardware flow control, whatever `hwFlow` says.
 
 ```berry
 import ZB
