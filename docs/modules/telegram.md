@@ -75,9 +75,8 @@ TELEGRAM.send("Temperature: " .. str(temp) .. "°C")
 
 ### TELEGRAM.getUpdates() -> list<map>
 
-Poll Telegram for new incoming messages. Returns a list of message objects, or `nil` if there are no new messages. Automatically tracks the last seen message to avoid duplicates.<br>
+Poll Telegram for new incoming messages. Returns a list of message objects, or `nil` when there are no new messages or the request failed (the reason is in the device log).<br>
 Will throw an error if the internet is unavailable.<br>
-
 
 **Returns:** `list` of `map` objects, or `nil`
 
@@ -85,10 +84,24 @@ Each message map contains:
 
 | Key | Type | Description |
 |-----|------|-------------|
-| `text` | string | Message text |
-| `from` | string | Sender's first name |
-| `chat_id` | int | Chat ID the message came from |
+| `text` | string | Message text (empty for a photo, a sticker, ...) |
+| `from` | string | Sender's first name. Anyone can set any name: do not use it to decide who may send commands |
+| `username` | string | Sender's username without the `@`, empty when the sender has none *(since v3.5.0.dev1)* |
+| `user_id_str` | string | Sender's Telegram user ID as decimal text, empty when the message has no sender (a channel post). It never changes and nobody can choose it: use it to tell who sent a command *(since v3.5.0.dev1)* |
+| `chat_id_str` | string | ID of the chat the message came from, as decimal text. Pass it to `TELEGRAM.send()` to answer in the same chat *(since v3.5.0.dev1)* |
+| `chat_type` | string | `private`, `group`, `supergroup` or `channel` *(since v3.5.0.dev1)* |
+| `date` | int | When the message was sent: Unix time (seconds, UTC). Compare it with `TIME.getEpoch()` *(since v3.5.0.dev1)* |
+| `update_id` | int | Telegram's number of this update; a newer update has a higher one *(since v3.5.0.dev1)* |
 | `message_id` | int | Unique message identifier |
+| `chat_id` | int | **Deprecated.** The chat ID cut to 32 bits: wrong for a supergroup and for an account whose ID is above 2147483647. Kept for old scripts, use `chat_id_str` |
+
+Telegram IDs need up to 52 bits and a Berry `int` has 32, so they are returned as text.
+
+A message is returned once. The module remembers the last one it returned over a restart of the device, also after a crash, so a command that restarts the device does not come again after the start *(since v3.5.0.dev1; before, such a command arrived again after every start)*. Only a power loss right after a message makes the messages of the last call come once more.
+
+Telegram keeps the messages sent while the device was offline for up to 24 hours, and the first poll returns them: check `date` before acting on a command.
+
+A message of any size is read, only the fields above are kept *(since v3.5.0.dev1; before, an answer above 4 KB - a long text, a few photos in a row - stopped the polling until Telegram dropped those messages)*. A message that does not fit in the free memory is dropped with a line in the log; the next ones still arrive.
 
 ```berry
 import TELEGRAM
@@ -117,24 +130,39 @@ end, 10000)
 
 ### Poll for commands
 
+Anyone can find a bot by its name and write to it, so a script that acts on commands checks the sender first.
+
 ```berry
 import TELEGRAM
 import SLZB
+import TIME
+
+var OWNER = "123456789"  # your user ID: write to the bot once and log msg["user_id_str"]
+var MAX_AGE = 60         # seconds: an older command was sent while the device was offline
+
+TIME.waitSync(0xff)
 
 while (1)
     var msgs = TELEGRAM.getUpdates()
     if msgs
         for msg : msgs
+            if msg["user_id_str"] != OWNER
+                continue  # somebody else
+            end
+            if TIME.getEpoch() - msg["date"] > MAX_AGE
+                continue
+            end
+
             if msg["text"] == "/status"
-                TELEGRAM.send("Device is online!")
+                TELEGRAM.send("Device is online!", msg["chat_id_str"])
             elif msg["text"] == "/reboot"
-                TELEGRAM.send("Rebooting...")
+                TELEGRAM.send("Rebooting...", msg["chat_id_str"])
                 SLZB.restart()
             end
         end
     end
 
-    SLZB.delay(1000)
+    SLZB.delay(3000)
 end
 ```
 
@@ -223,7 +251,7 @@ while (1)
   if msgs
     for msg : msgs
         var cmd = msg["text"]
-        var chat_id = str(msg["chat_id"])
+        var chat_id = msg["chat_id_str"]
         var user = msg["from"]
         
         if (cmd == "/start")
@@ -285,6 +313,8 @@ end
 
 - It is not recommended to call TELEGRAM module functions in TIMER callbacks because HTTP requests take a long time and can cause delays
 - Messages are sent via HTTPS to `api.telegram.org` — the device needs internet access
+- The server's certificate is checked (a public CA of the built-in list, issued for `api.telegram.org`): the bot token goes only to the real Telegram server *(since v3.5.0.dev1; not checked before)*
 - `getUpdates()` uses short polling (no long-polling) to avoid blocking the script
+- Telegram holds the answer of a poll that comes sooner than 3 seconds after the previous one for about 3 seconds. Poll every 3 seconds and a call takes under a second; with a shorter pause every second call takes about 3.5 seconds *(since v3.5.0.dev1 the module waits for that answer; before, such a call failed after 2 seconds with `req failed` in the log)*
 - Each `getUpdates()` and `send()` calls uses ~40 KB of temporary RAM, freed immediately after. On U-series devices PSRAM is used instead of RAM.
 - The bot can only receive messages from users who have started a conversation with it first (Telegram requirement)
