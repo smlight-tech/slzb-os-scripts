@@ -23,6 +23,7 @@ SLZB.log("Date: " .. t["year"] .. "-" .. t["month"] .. "-" .. t["day"])
 | `TIME.waitSync(timeout:int) -> bool` | Wait for NTP time synchronization. Max 254 seconds. Use `255` to wait forever. Returns instantly if already synced. Returns: `bool` (`false` if timed out). |
 | `TIME.getAll() -> map` | Get full date and time. Returns `nil` if time is not yet synced. |
 | `TIME.getTime() -> map` | Get time only. |
+| `TIME.getEpoch() -> int` | Get Unix time: seconds since 1970-01-01 00:00 UTC, the same in every time zone. Returns `nil` if time is not yet synced. *(since v3.5.0.dev1)* |
 
 ### Return value structure
 
