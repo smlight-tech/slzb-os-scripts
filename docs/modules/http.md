@@ -151,10 +151,10 @@ stream_http_example()
 |----------|-------------|
 | `HTTP.streamReadBytes(count:int, buffer:bytes) -> int` | Read bytes from the stream into a `bytes` buffer. `buffer` size must be >= `count`. Returns actual bytes read. |
 | `HTTP.streamReadString(count:int) -> string` | Read up to `count` bytes (max 16384 per call) from the stream as a string. May return fewer bytes than asked; returns `""` at the end of the response or on a read error — always check for `""` in read loops. |
-| `HTTP.streamFlush(count:int) -> nil` | Discard `count` bytes from the stream. |
+| `HTTP.streamFlush(count:int?) -> nil` | Discard the rest of the response body. `count` is not used: everything that is left is discarded. |
 | `HTTP.streamWriteString(data:string) -> nil` | Write string to stream. |
 | `HTTP.streamWriteBytes(data:bytes) -> nil` | Write bytes to stream. |
-| `HTTP.completeStreamConfig() -> nil` | Call this after the client settings are complete (headers and timeout are set). |
+| `HTTP.completeStreamConfig() -> nil` | Call this after the client settings are complete (headers and timeout are set): it connects and sends the request headers. For another request with the same client call `setUrl()` and this function again; what was not read of the previous response is discarded *(since v3.5.0.dev1: before, a response that was not read to its end restarted the device on the next request or came out in front of the next response)*. |
 | `HTTP.streamGetLen() -> int` | Returns response size (from `Content-Length` header). Wil return -1 for chunked response. |
 
 ## See Also
