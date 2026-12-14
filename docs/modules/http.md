@@ -4,7 +4,7 @@
 
 Make HTTP/HTTPS GET, POST and PUT requests from your scripts and process responses.
 
-- HTTPS is supported (without certificate verification).
+- HTTPS is supported. The server's certificate is checked only when you ask for it: the `cert` argument of `HTTP.open()` *(since v3.5.0.dev1)*, see [HTTPS with a certificate check](#https-with-a-certificate-check).
 - **All scripts share one HTTP client** — only one script can use it at a time.
 
 ## Quick Example
@@ -60,13 +60,52 @@ HTTP.perform()
 HTTP.close()                          # the client is shared by all scripts: close it when done
 ```
 
+## HTTPS with a certificate check
+
+Without the `cert` argument of `HTTP.open()` a request over HTTPS is encrypted, but the device talks to whoever answers: any certificate is accepted. With it the connection is made only to a server that proves who it is *(since v3.5.0.dev1)*:
+
+- `true`: the certificate has to come from a public certificate authority (the list built into the firmware, the one browsers use) and be issued for the host of the URL. For servers on the Internet.
+- a PEM text: the certificate has to be signed by the certificate you give, or be that very certificate when it is self-signed, and be issued for the host of the URL - a name, or an IP address when the URL has one. For a server with your own certificate authority or a self-signed certificate. The built-in list is not used then.
+
+A server that does not pass is not contacted: `HTTP.perform()` returns a negative number (`HTTP.completeStreamConfig()` returns `false` in stream mode) and the log has the reason. The dates of a certificate are not checked: an expired one passes.
+
+```berry
+import HTTP
+
+# a server on the Internet
+if HTTP.open("https://example.com/api/data", "get", 1024, false, true)
+  var code = HTTP.perform()  # below 0: no connection, or the certificate was refused
+  if code == 200
+    SLZB.log("Response: " .. HTTP.getResponse())
+  end
+  HTTP.close()
+end
+```
+```berry
+import HTTP
+import FS
+
+# a server with a self-signed certificate: its certificate, or the one of your own
+# certificate authority, as a PEM file put on the device with the file manager
+var f = FS.open("/be/server.pem")
+var pem = f.read()
+f.close()
+
+if HTTP.open("https://192.168.1.20/api/status", "get", 1024, false, pem)
+  SLZB.log("status: " .. HTTP.perform())
+  HTTP.close()
+end
+```
+
+To get the certificate of a server as PEM: `openssl s_client -connect 192.168.1.20:443 -showcerts` prints it between `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----`. For a server whose certificate a certificate authority signed, give the authority's certificate (the next one in that output), not the server's own.
+
 ## API Reference
 
 ### Standard Mode
 
 | Function | Description |
 |----------|-------------|
-| `HTTP.open(url:string, method:string, buffer:int, streamMode:bool?) -> bool` | Open the HTTP client. `method`: `"get"`, `"post"` or `"put"` (**case sensitive**, `"put"` since v3.4.3.dev2). `buffer`: response buffer size in bytes (recommended max ~4096; U-series can use more). `streamMode`: set client to stream mode, optional |
+| `HTTP.open(url:string, method:string, buffer:int, streamMode:bool?, cert:bool\|string?) -> bool` | Open the HTTP client. `method`: `"get"`, `"post"` or `"put"` (**case sensitive**, `"put"` since v3.4.3.dev2). `buffer`: response buffer size in bytes (recommended max ~4096; U-series can use more). `streamMode`: set client to stream mode, optional `cert` *(since v3.5.0.dev1)*: `true` checks the server's certificate against the built-in list of public certificate authorities, a PEM text checks it against that certificate; left out or `false`, nothing is checked. A text that is no PEM certificate raises `value_error`. |
 | `HTTP.perform() -> int` | Execute the request. Returns: `int` (HTTP status code, 200 = OK). |
 | `HTTP.getResponse() -> string` | Get the response text, up to `buffer` size. **Do not log responses longer than 1024 characters — this will crash!** |
 | `HTTP.setPostData(data:string) -> bool` | Set the request body of a POST or PUT request. Without a `Content-Type` header set before, `application/x-www-form-urlencoded` is sent. |
