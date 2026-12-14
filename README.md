@@ -147,6 +147,7 @@ Each module is documented in its own file with API details, examples, and cross-
 | [USBH](docs/modules/usbh.md) | Your gateway to USB serial devices: list, open, read / write, baud rate, DTR / RTS | v3.4.2.dev1 | U series and Ultima |
 | [OT_CLI](docs/modules/ot_cli.md) | OpenThread CLI of the on-device border router: run commands, get the output | v3.4.3.dev2 | U series and Ultima, Thread+OTBR mode |
 | [ENTITY](docs/modules/entity.md) | Device and Zigbee states as entities: read them by id, follow their changes, set them (temperature, network, buttons, Zigbee Hub devices) | v3.4.5.dev3 | U series and Ultima |
+| [AUTOMATION](docs/modules/automation.md) | Live view of the automation editor: its scripts report which block fired, the error of a step and lost events | v3.4.5.dev3 | U series and Ultima |
 
 ### Integrations
 
