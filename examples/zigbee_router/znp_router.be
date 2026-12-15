@@ -12,8 +12,10 @@
 # The routing itself runs in the radio. After a radio / device restart the radio is back in the network only with
 # the script running ("start": 1 above). Stopping the script hands the UART back to the Zigbee socket.
 #
-# Stop the script before the firmware of this radio is updated or another radio tool of the web UI is used (restart,
-# flash mode, IEEE address): the script keeps reading the radio UART and takes the bytes meant for them.
+# A firmware update of this radio takes the radio from the script (SLZB-OS v3.5.0 and newer): the script waits for the
+# end of the update and sets the radio up again. The other radio tools of the web UI (restart, flash mode, IEEE
+# address) answer that the radio is used by a script while this one runs. On older SLZB-OS stop the script before any
+# of them: it keeps reading the radio UART and takes the bytes meant for them.
 import ZB
 import string
 
@@ -509,19 +511,43 @@ end
 
 var extPan = ext_pan_bytes(EXT_PAN_ID)
 
-# the UART is the script's from here: a client that connects to the Zigbee socket during the wait below does not
-# reach the radio any more
-ZB.suspend(CHIP, true)
-SLZB.delay(6000)
-ZB.readBytes(CHIP)                                              # drop what came before
+# The radio for the script: the UART is the script's from then on, a client that connects to the Zigbee socket does not
+# reach the radio any more. ZB.suspend() answers false while the radio is busy - its firmware is updated, a radio tool
+# of the web UI runs, another script holds it (SLZB-OS before v3.5.0 answers nothing: nil, the radio is taken)
+def take_radio()
+  var told = false
 
-var router = ZnpRouter(CHIP)
+  while ZB.suspend(CHIP, true) == false
+    if !told
+      SLZB.log("[ZNP router] radio " .. CHIP .. " is busy (a firmware update, a radio tool or another script): waiting for it")
+      told = true
+    end
+    SLZB.delay(5000)
+  end
+
+  SLZB.delay(6000)
+  ZB.readBytes(CHIP)                                            # drop what came before
+end
+
+var router = nil
 var rejoin = REJOIN
 
 while true
-  if !router.start(CHANNELS, extPan, rejoin) break end
-  rejoin = false
-  router.serve()
+  try
+    if router == nil
+      take_radio()
+      router = ZnpRouter(CHIP)
+    end
+
+    if !router.start(CHANNELS, extPan, rejoin) break end
+    rejoin = false
+    router.serve()
+  except 'resource_busy' as e, m
+    # a firmware update took the radio (every call to it raises this from then on): the radio is taken again when the
+    # update is over, and set up from the start - it was restarted and may be another firmware now
+    SLZB.log("[ZNP router] " .. m)
+    router = nil
+  end
 end
 
 ZB.suspend(CHIP, false)

@@ -28,6 +28,45 @@ After executing `ZB.suspend(chip_id, true)`, the following events will **not** b
 - `ZB.on_connect`
 - `ZB.on_disconnect`
 
+## Holding a Radio
+
+> Since v3.5.0
+
+`ZB.suspend(chip_id, true)` takes the radio for the script: it returns `true` when the script holds the radio, and `false` when the radio is busy — its firmware is being updated, a radio tool of the web UI runs, or another script holds it. While a script holds a radio:
+
+- the Zigbee socket, the Zigbee Hub of that radio wait;
+- no other script gets it, and the web UI refuses a restart, the bootloader, raw bytes and the radio tools for it ("The radio is used by a script");
+- the web UI shows the script's name on the radio's card.
+
+The radio goes back when the script calls `ZB.suspend(chip_id, false)` or stops.
+
+**A firmware update takes the radio from the script.** From that moment `ZB.reboot()`, `ZB.flashMode()`, `ZB.routerPairMode()`, `ZB.writeBytes()`, `ZB.writeString()`, `ZB.readBytes()`, `ZB.readByte()`, `ZB.readString()`, `ZB.available()`, `ZB._deinitUart()` and `ZB._initUart()` raise `resource_busy` for that radio, until `ZB.suspend(chip_id, true)` returns `true` again (it returns `false` while the update runs). The same error is raised when a script that does not hold the radio calls them while the radio is busy. A script that does not catch the error ends with it, and the error is shown at the script.
+
+After an update the radio was restarted and may run other firmware: set it up again.
+
+```berry
+import ZB
+
+var CHIP = 1
+
+def work()
+  # ... talks to the radio with ZB.writeBytes() / ZB.readBytes()
+end
+
+while true
+  if ZB.suspend(CHIP, true)
+    try
+      work()
+    except 'resource_busy' as e, m
+      SLZB.log("The radio was taken: " .. m)
+    end
+  end
+  SLZB.delay(5000)          # the radio is busy: try again later
+end
+```
+
+**A script that flashes the radio itself** is not interrupted: after `ZB.flashMode()` of a radio the script holds, no firmware update of the device takes the radio (the web UI answers that the radio is in use). This ends with `ZB.reboot()`, `ZB.suspend(chip_id, false)`, the end of the script, or 30 seconds without a call to the radio.
+
 ## A Radio That Is Switched Off
 
 > Since v3.5.0.dev1
@@ -64,7 +103,7 @@ end
 | `ZB.readBytes(chip_id:int, max_len:int?) -> bytes` | Read the bytes received from the Zigbee chip, at most `max_len` (all available by default); never waits, returns an empty `bytes()` when nothing arrived. **Requires `ZB.suspend(true)` first!** |
 | `ZB.available(chip_id:int) -> int` | Number of bytes available for reading from the Zigbee chip. |
 | `ZB.getZbClients(chip_id:int) -> int` | Number of clients connected to the Zigbee socket. |
-| `ZB.suspend(chip_id:int, state:bool) -> nil` | Stop (`true`) or resume (`false`) Zigbee socket processing. A radio suspended by a script is resumed automatically when that script stops (since v3.4.2). |
+| `ZB.suspend(chip_id:int, state:bool) -> bool` | Take the radio for the script (`true`: Zigbee socket processing stops) or give it back (`false`). Returns `true` when it worked; `false` when the radio is busy (a firmware update, a radio tool, another script) or, for `false`, when the script did not hold it. Before v3.5.0 it returned `nil`. A radio a script holds goes back automatically when that script stops (since v3.4.2). See [Holding a Radio](#holding-a-radio). |
 | `ZB.chipModel(chip_id:int=1) -> string` | Model of the radio module chip: `"CC2652P"`, `"CC2652P7"`, `"CC2674P10"`, `"EFR32MG21"`, `"EFR32MG24"`, `"EFR32MG26"`, `"EFR32ZG23"`, `"RF433"`, `"DIY"` or `"Unknown"`. Since v3.4.2. |
 | `ZB.isEFR(chip_id:int=1) -> bool` | `true` if the radio module is a Silicon Labs EFR32 chip (EFR32MG21 / MG24 / MG26, and the EFR32ZG23 of Z-Wave radios). Since v3.4.2. |
 | `ZB.isCC(chip_id:int=1) -> bool` | `true` if the radio module is a Texas Instruments CC chip (CC2652P / CC2652P7 / CC2674P10). Since v3.4.2. |
