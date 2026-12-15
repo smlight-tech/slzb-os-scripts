@@ -32,4 +32,5 @@ At the top of the script:
 ## Notes
 - The script holds the radio UART (`ZB.suspend`) while it runs. Stopping it hands the UART back to the Zigbee socket; the radio stays in the network as a router until it restarts.
 - After a reboot of the device or the radio, the radio is back in the network only with the script running — keep **autostart** on (`#META {"start":1}` at the top of the script).
+- **Stop the script before you update the firmware of this radio** or use another radio tool of the web UI (restart, flash mode, IEEE address): the script keeps reading the radio UART and takes the bytes meant for them.
 - Progress and errors are in the device log, prefixed with `[ZNP router]`.

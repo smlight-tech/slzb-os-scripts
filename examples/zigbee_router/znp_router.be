@@ -11,6 +11,9 @@
 # The script holds the radio UART while it runs (ZB.suspend) and answers the Basic cluster reads of the interview.
 # The routing itself runs in the radio. After a radio / device restart the radio is back in the network only with
 # the script running ("start": 1 above). Stopping the script hands the UART back to the Zigbee socket.
+#
+# Stop the script before the firmware of this radio is updated or another radio tool of the web UI is used (restart,
+# flash mode, IEEE address): the script keeps reading the radio UART and takes the bytes meant for them.
 import ZB
 import string
 
