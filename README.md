@@ -121,6 +121,7 @@ Each module is documented in its own file with API details, examples, and cross-
 | [ZHB](docs/modules/zhb.md) | Zigbee Hub — control relays, lamps, sensors, buttons | v2.9.6 | All* |
 | [HTTP](docs/modules/http.md) | Make outgoing HTTP/HTTPS GET and POST requests | v2.9.8 | All |
 | [HTTP_CLIENT](docs/modules/httpclient.md) | HTTP client class — clients of a script's own, several requests at the same time | v3.5.0 | U series and Ultima |
+| [HTTP codes](docs/modules/httpcodes.md) | Constants of HTTP status codes and of the errors of a request (`CONST_HTTP_STATUS`, `CONST_ESP_ERR`, `CONST_MBEDTLS_ERR`, `CONST_MBEDTLS_X509`) | v3.5.0 | All |
 | [TIME](docs/modules/time.md) | Date, time, and NTP synchronization | v3.0.6 | All |
 | [FS](docs/modules/fs.md) | File system — read, check, delete files | v3.0.6 | All |
 | [GPIO](docs/modules/gpio.md) | Direct GPIO pin control, PWM, frequency generation | v3.1.6.dev3 | All |

@@ -46,6 +46,7 @@ An HTTP client of its own. Constructor: `HTTP_CLIENT()` — creates a client tha
 |----------|-------------|
 | `HTTP_CLIENT.open(url:string, method:string, buffer:int, streamMode:bool?, cert:bool\|string?) -> bool` | Open the client. `method`: `"get"`, `"post"` or `"put"`. `buffer`: response buffer size in bytes; in stream mode the size of the request body instead (0 for a GET). `streamMode`: stream mode. `cert`: `true` checks the server's certificate against the built-in list of public certificate authorities, a PEM text against that certificate. Returns `false` when this client is open already (close it first) or when 4 `HTTP_CLIENT` instances are open on the device. |
 | `HTTP_CLIENT.perform() -> int` | Execute the request. Returns: `int` (HTTP status code, 200 = OK; below 0: no connection, a timeout, or the certificate was refused). |
+| `HTTP_CLIENT.getLastError() -> map` | What this client's last `perform()` or `completeStreamConfig()` failed with: the keys `esp`, `tls`, `mbedtls` and `certFlags` of [`HTTP.getLastError()`](http.md#httpgetlasterror---map). `HTTP.errorName(code)` names the numbers; the constants are on the page [HTTP codes](httpcodes.md). |
 | `HTTP_CLIENT.getResponse() -> string` | Get the response text, up to `buffer` size. Not in stream mode. |
 | `HTTP_CLIENT.setPostData(data:string) -> bool` | Set the request body of a POST or PUT request. Not in stream mode. |
 | `HTTP_CLIENT.setHeader(name:string, value:string) -> bool` | Set a request header. |
