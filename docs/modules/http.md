@@ -5,7 +5,8 @@
 Make HTTP/HTTPS GET, POST and PUT requests from your scripts and process responses.
 
 - HTTPS is supported. The server's certificate is checked only when you ask for it: the `cert` argument of `HTTP.open()` *(since v3.5.0.dev1)*, see [HTTPS with a certificate check](#https-with-a-certificate-check).
-- **All scripts share one HTTP client** — only one script can use it at a time.
+- **All scripts share one HTTP client** — only one script can use it at a time: while a script has it open, `HTTP.open()` of every script returns `false`. Call `HTTP.close()` as soon as a request is done. Only the script that opened the client can use and close it *(since v3.5.0: before, another script's `HTTP.close()` closed it in the middle of a request)*.
+- A script that must not wait for other scripts, or needs several requests at the same time, creates clients of its own with [`HTTP_CLIENT()`](httpclient.md) *(since v3.5.0, U series and Ultima)*.
 - A request waits 2 seconds for the connection and for every read. A server that is far away or slow may need more: `HTTP.setTimeout()` *(since v3.5.0)*.
 
 ## Quick Example
@@ -106,7 +107,7 @@ To get the certificate of a server as PEM: `openssl s_client -connect 192.168.1.
 
 | Function | Description |
 |----------|-------------|
-| `HTTP.open(url:string, method:string, buffer:int, streamMode:bool?, cert:bool\|string?) -> bool` | Open the HTTP client. `method`: `"get"`, `"post"` or `"put"` (**case sensitive**, `"put"` since v3.4.3.dev2). `buffer`: response buffer size in bytes (recommended max ~4096; U-series can use more). `streamMode`: set client to stream mode, optional `cert` *(since v3.5.0.dev1)*: `true` checks the server's certificate against the built-in list of public certificate authorities, a PEM text checks it against that certificate; left out or `false`, nothing is checked. A text that is no PEM certificate raises `value_error`. |
+| `HTTP.open(url:string, method:string, buffer:int, streamMode:bool?, cert:bool\|string?) -> bool` | Open the HTTP client. Returns `false` while the client is open: by this script (close it first) or by another one. `method`: `"get"`, `"post"` or `"put"` (**case sensitive**, `"put"` since v3.4.3.dev2). `buffer`: response buffer size in bytes (recommended max ~4096; U-series can use more). `streamMode`: set client to stream mode, optional `cert` *(since v3.5.0.dev1)*: `true` checks the server's certificate against the built-in list of public certificate authorities, a PEM text checks it against that certificate; left out or `false`, nothing is checked. A text that is no PEM certificate raises `value_error`. |
 | `HTTP.perform() -> int` | Execute the request. Returns: `int` (HTTP status code, 200 = OK). |
 | `HTTP.getResponse() -> string` | Get the response text, up to `buffer` size. **Do not log responses longer than 1024 characters — this will crash!** |
 | `HTTP.setPostData(data:string) -> bool` | Set the request body of a POST or PUT request. Without a `Content-Type` header set before, `application/x-www-form-urlencoded` is sent. |
@@ -200,6 +201,7 @@ stream_http_example()
 
 ## See Also
 
+- [HTTP_CLIENT — HTTP client class](httpclient.md) — Clients of a script's own: no waiting for other scripts, several requests at the same time
 - [WEBSERVER — Incoming HTTP requests](webserver.md) — For receiving requests *on* your device
 - [MQTT — Messaging](mqtt.md) — Alternative communication channel
 - [Example: HTTP GET](../../examples/http_client/http_get.be)
