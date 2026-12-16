@@ -6,6 +6,7 @@ Make HTTP/HTTPS GET, POST and PUT requests from your scripts and process respons
 
 - HTTPS is supported. The server's certificate is checked only when you ask for it: the `cert` argument of `HTTP.open()` *(since v3.5.0.dev1)*, see [HTTPS with a certificate check](#https-with-a-certificate-check).
 - **All scripts share one HTTP client** — only one script can use it at a time.
+- A request waits 2 seconds for the connection and for every read. A server that is far away or slow may need more: `HTTP.setTimeout()` *(since v3.5.0)*.
 
 ## Quick Example
 
@@ -110,6 +111,7 @@ To get the certificate of a server as PEM: `openssl s_client -connect 192.168.1.
 | `HTTP.getResponse() -> string` | Get the response text, up to `buffer` size. **Do not log responses longer than 1024 characters — this will crash!** |
 | `HTTP.setPostData(data:string) -> bool` | Set the request body of a POST or PUT request. Without a `Content-Type` header set before, `application/x-www-form-urlencoded` is sent. |
 | `HTTP.setHeader(name:string, value:string) -> bool` | Set a request header. |
+| `HTTP.setTimeout(ms:int) -> bool` | How long the client waits for the connection and for every read or write: 100 to 60000 ms, 2000 after `HTTP.open()`. Call it after `HTTP.open()`, before `HTTP.perform()` or `HTTP.completeStreamConfig()`; it holds until `HTTP.close()`. Raises `value_error` for a value outside the range or when the client is not open. A request made in a callback (a timer, a button, a webhook) holds the device up while it waits: keep the timeout short there. Since v3.5.0. |
 | `HTTP.setMethod(method:string) -> bool` | Change method on an already-open client (**reuse API**): `"get"`, `"post"` or `"put"`. Switching to `"get"` drops the body set by `setPostData()` and the `Content-Type` header. |
 | `HTTP.setUrl(url:string) -> bool` | Change URL on an already-open client (**reuse API**). |
 | `HTTP.isOpened() -> bool` | Check if the client is currently open. |
