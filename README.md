@@ -239,6 +239,8 @@ Ready-to-use scripts in the [`examples/`](examples/) folder:
 | [log_ir_codes.be](examples/ir_receiver/log_ir_codes.be) | Log all received IR codes (discovery tool) | IR |
 | [ir_to_zigbee_bridge.be](examples/ir_receiver/ir_to_zigbee_bridge.be) | Control Zigbee devices with an IR remote | IR, ZHB |
 | [znp_router.be](examples/zigbee_router/) | Zigbee router on a TI radio with the coordinator firmware (no reflash) | ZB |
+| [ember_router.be](examples/zigbee_router/) | Zigbee router on a Silicon Labs (EFR32) radio with the coordinator firmware (no reflash) | ZB |
+| [znp.be, ember.be](examples/zigbee_router/) | Modules for your own scripts: Z-Stack MT commands (TI radios) and the EZSP protocol (EFR32 radios) | ZB |
 
 Community examples:
 - [Scheduled socket management](https://github.com/Tarik2142/slzb-outage-commander/blob/main/commander.be) — ZHB + TIME
