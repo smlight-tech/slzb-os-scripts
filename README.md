@@ -128,7 +128,7 @@ Each module is documented in its own file with API details, examples, and cross-
 | [MQTT](docs/modules/mqtt.md) | Subscribe and publish MQTT messages | v3.2.4 | All |
 | [BUZZER](docs/modules/buzzer.md) | Play melodies on the built-in buzzer | v3.2.5.dev1 | Ultima only |
 | [BUTTON](docs/modules/button.md) | Override physical button actions | v3.2.5.dev1 | All |
-| [AMBILIGHT](docs/modules/ambilight.md) | WS2812B LED strip effects and colors | v3.2.5.dev1 | Ultima only |
+| [AMBILIGHT](docs/modules/ambilight.md) | WS2812B LED strip effects and colors, or every LED drawn by the script | v3.2.5.dev1 | Ultima only |
 | [IR Transmitter](docs/modules/ir_transmitter.md) | Send infrared commands to TVs, ACs, and other IR devices | v3.2.5.dev1 | Ultima only |
 | [IR Receiver](docs/modules/ir_receiver.md) | Receive IR signals from remote controls, learn and replay codes | v3.2.5.dev1 | Ultima only |
 | [RF](docs/modules/rf.md) | Sub-1 GHz RF transceiver add-on (CC1101): sniff, replay and store 315/433/868/915 MHz OOK commands | v3.3.5 | Ultima + RF add-on |
@@ -234,6 +234,7 @@ Ready-to-use scripts in the [`examples/`](examples/) folder:
 | [button_toggle_relay.be](examples/button/button_toggle_relay.be) | Physical button toggles a Zigbee relay | BUTTON, ZHB |
 | [effects_demo.be](examples/ambilight/effects_demo.be) | Cycle through all LED effects | AMBILIGHT |
 | [color_cycle_on_button.be](examples/ambilight/color_cycle_on_button.be) | Zigbee button cycles LED colors | AMBILIGHT, ZHB |
+| [pixel_runner.be](examples/ambilight/pixel_runner.be) | Draw every LED yourself: a running dot with a tail | AMBILIGHT, TIMER |
 | [send_nec_command.be](examples/ir_transmitter/send_nec_command.be) | Send an NEC IR command | IR |
 | [zigbee_button_sends_ir.be](examples/ir_transmitter/zigbee_button_sends_ir.be) | Zigbee button sends IR commands to TV | IR, ZHB |
 | [log_ir_codes.be](examples/ir_receiver/log_ir_codes.be) | Log all received IR codes (discovery tool) | IR |
