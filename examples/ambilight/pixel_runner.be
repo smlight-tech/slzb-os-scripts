@@ -3,7 +3,7 @@
 # then the strip is given back and the effect set on the Ambilight page runs again.
 # Ultima devices only!
 
-import AMBILIGHT
+import AMBILIGHT, TIMER
 
 if !AMBILIGHT.take()
   SLZB.log("another script draws the strip")

@@ -145,6 +145,8 @@ SLZB.log("Effect: " .. effect .. " Brightness: " .. bri)
 ### A dot running around the strip
 
 ```berry
+import AMBILIGHT, TIMER
+
 if AMBILIGHT.take()
   var pos = 0
   TIMER.setInterval(def ()
@@ -161,6 +163,8 @@ end
 ### A whole frame at once
 
 ```berry
+import AMBILIGHT
+
 AMBILIGHT.take()
 var frame = bytes()
 for i : 0 .. AMBILIGHT.LED_COUNT - 1
@@ -182,3 +186,8 @@ AMBILIGHT.show()
 - [Example: Effects demo](../../examples/ambilight/effects_demo.be)
 - [Example: Cycle colors with Zigbee button](../../examples/ambilight/color_cycle_on_button.be)
 - [Example: Draw the strip yourself](../../examples/ambilight/pixel_runner.be)
+- [Example: Clock face](../../examples/ambilight/clock.be)
+- [Example: Plasma](../../examples/ambilight/plasma.be)
+- [Example: Scanner](../../examples/ambilight/scanner.be)
+- [Example: Fireflies](../../examples/ambilight/fireflies.be)
+- [Example: Temperature gauge](../../examples/ambilight/temp_gauge.be)

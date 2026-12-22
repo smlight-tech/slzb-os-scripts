@@ -235,6 +235,11 @@ Ready-to-use scripts in the [`examples/`](examples/) folder:
 | [effects_demo.be](examples/ambilight/effects_demo.be) | Cycle through all LED effects | AMBILIGHT |
 | [color_cycle_on_button.be](examples/ambilight/color_cycle_on_button.be) | Zigbee button cycles LED colors | AMBILIGHT, ZHB |
 | [pixel_runner.be](examples/ambilight/pixel_runner.be) | Draw every LED yourself: a running dot with a tail | AMBILIGHT, TIMER |
+| [clock.be](examples/ambilight/clock.be) | The strip as a clock face: hour, minute and second hands | AMBILIGHT, TIME |
+| [plasma.be](examples/ambilight/plasma.be) | A turning rainbow with waves of brightness | AMBILIGHT |
+| [scanner.be](examples/ambilight/scanner.be) | Two comets with tails that meet and change color | AMBILIGHT |
+| [fireflies.be](examples/ambilight/fireflies.be) | LEDs light up at random in warm colors and fade out | AMBILIGHT |
+| [temp_gauge.be](examples/ambilight/temp_gauge.be) | The chip temperature as a green-to-red bar | AMBILIGHT |
 | [send_nec_command.be](examples/ir_transmitter/send_nec_command.be) | Send an NEC IR command | IR |
 | [zigbee_button_sends_ir.be](examples/ir_transmitter/zigbee_button_sends_ir.be) | Zigbee button sends IR commands to TV | IR, ZHB |
 | [log_ir_codes.be](examples/ir_receiver/log_ir_codes.be) | Log all received IR codes (discovery tool) | IR |
