@@ -43,6 +43,13 @@ relay.sendOnOff(1)  # turn on
 | `ZigbeeDevice.getModel() -> string` | Device model |
 | `ZigbeeDevice.getManuf() -> string` | Device manufacturer |
 | `ZigbeeDevice.getNwk() -> int` | Network address |
+| `ZigbeeDevice.getAppVersion() -> int` | Application version (Basic `0x0001`), `-1` if not known. *(since v3.5.0.dev1)* |
+| `ZigbeeDevice.getHwVersion() -> int` | Hardware version (Basic `0x0003`), `-1` if not known. *(since v3.5.0.dev1)* |
+| `ZigbeeDevice.getDateCode() -> string` | Date code (Basic `0x0006`), `""` if not known. *(since v3.5.0.dev1)* |
+| `ZigbeeDevice.getSwBuildId() -> string` | Software build ID (Basic `0x4000`), `""` if not known. *(since v3.5.0.dev1)* |
+| `ZigbeeDevice.getManufCode() -> int` | Manufacturer code of the node descriptor, `-1` if not known. *(since v3.5.0.dev1)* |
+| `ZigbeeDevice.getEpProfile(endpoint:int) -> int` | Profile ID of the endpoint (`0x0104` Home Automation), `-1` if the endpoint or its ID is not known. *(since v3.5.0.dev1)* |
+| `ZigbeeDevice.getEpDeviceId(endpoint:int) -> int` | Device ID of the endpoint (`0x0302` temperature sensor, ...), `-1` if the endpoint or its ID is not known. *(since v3.5.0.dev1)* |
 | `ZigbeeDevice.getPS() -> int` | Power source |
 | `ZigbeeDevice.getBattery() -> int` | Battery percentage |
 | `ZigbeeDevice.getIAS() -> int` | IAS type |
