@@ -8,6 +8,7 @@ Make HTTP/HTTPS GET, POST and PUT requests from your scripts and process respons
 - **All scripts share one HTTP client** — only one script can use it at a time: while a script has it open, `HTTP.open()` of every script returns `false`. Call `HTTP.close()` as soon as a request is done. Only the script that opened the client can use and close it *(since v3.5.0: before, another script's `HTTP.close()` closed it in the middle of a request)*.
 - A script that must not wait for other scripts, or needs several requests at the same time, creates clients of its own with [`HTTP_CLIENT()`](httpclient.md) *(since v3.5.0, U series and Ultima)*.
 - A request waits 2 seconds for the connection and for every read. A server that is far away or slow may need more: `HTTP.setTimeout()` *(since v3.5.0)*.
+- The name and the value of a request header may have up to 2041 bytes together on the U series and Ultima, 1017 on other models; the URL's path with its query about as much. `HTTP.setHeader()` returns `false` for a longer header *(since v3.5.0: before, the limit was 248 bytes, 505 in stream mode, and a request with a longer header timed out: `HTTP.perform()` returned -28679)*.
 
 ## Quick Example
 
@@ -151,7 +152,7 @@ end
 | `HTTP.errorName(code:int) -> string` | The name of a status code or an error code, whatever function it came from: `"HTTP_STATUS_NOT_FOUND"` for 404, `"ESP_ERR_HTTP_CONNECT"` for -28674 and for 28674, `"MBEDTLS_ERR_X509_CERT_VERIFY_FAILED"` for -9984. A number without a name comes back as text in hex. Needs no open client. The constants: [HTTP codes](httpcodes.md). Since v3.5.0. |
 | `HTTP.getResponse() -> string` | Get the response text, up to `buffer` size. **Do not log responses longer than 1024 characters — this will crash!** |
 | `HTTP.setPostData(data:string) -> bool` | Set the request body of a POST or PUT request. Without a `Content-Type` header set before, `application/x-www-form-urlencoded` is sent. |
-| `HTTP.setHeader(name:string, value:string) -> bool` | Set a request header. |
+| `HTTP.setHeader(name:string, value:string) -> bool` | Set a request header. Returns `false` when the client is not open or the header is too long (the limit is at the top of this page; the log says so) *(since v3.5.0)*. |
 | `HTTP.setTimeout(ms:int) -> bool` | How long the client waits for the connection and for every read or write: 100 to 60000 ms, 2000 after `HTTP.open()`. Call it after `HTTP.open()`, before `HTTP.perform()` or `HTTP.completeStreamConfig()`; it holds until `HTTP.close()`. Raises `value_error` for a value outside the range or when the client is not open. A request made in a callback (a timer, a button, a webhook) holds the device up while it waits: keep the timeout short there. Since v3.5.0. |
 | `HTTP.setMethod(method:string) -> bool` | Change method on an already-open client (**reuse API**): `"get"`, `"post"` or `"put"`. Switching to `"get"` drops the body set by `setPostData()` and the `Content-Type` header. |
 | `HTTP.setUrl(url:string) -> bool` | Change URL on an already-open client (**reuse API**). |

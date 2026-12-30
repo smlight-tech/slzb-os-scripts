@@ -49,7 +49,7 @@ An HTTP client of its own. Constructor: `HTTP_CLIENT()` — creates a client tha
 | `HTTP_CLIENT.getLastError() -> map` | What this client's last `perform()` or `completeStreamConfig()` failed with: the keys `esp`, `tls`, `mbedtls` and `certFlags` of [`HTTP.getLastError()`](http.md#httpgetlasterror---map). `HTTP.errorName(code)` names the numbers; the constants are on the page [HTTP codes](httpcodes.md). |
 | `HTTP_CLIENT.getResponse() -> string` | Get the response text, up to `buffer` size. Not in stream mode. |
 | `HTTP_CLIENT.setPostData(data:string) -> bool` | Set the request body of a POST or PUT request. Not in stream mode. |
-| `HTTP_CLIENT.setHeader(name:string, value:string) -> bool` | Set a request header. |
+| `HTTP_CLIENT.setHeader(name:string, value:string) -> bool` | Set a request header. Returns `false` when the client is not open or the header is too long: name and value up to 2041 bytes together (the log says so). |
 | `HTTP_CLIENT.setTimeout(ms:int) -> bool` | How long the client waits for the connection and for every read or write: 100 to 60000 ms, 2000 after `open()`. It holds until `close()`. |
 | `HTTP_CLIENT.setMethod(method:string) -> bool` | Change the method of an open client: `"get"`, `"post"` or `"put"`. |
 | `HTTP_CLIENT.setUrl(url:string) -> bool` | Change the URL of an open client, for another request on the same connection. |
